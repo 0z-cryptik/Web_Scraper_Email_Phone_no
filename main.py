@@ -22,4 +22,4 @@ with sync_playwright() as p:
     if len(matches):
         print(matches)
     else:
-        print("The program found no matches")
+        print("The program found no email or phone number matches")
