@@ -9,17 +9,19 @@ with sync_playwright() as p:
 
     page_text = page.inner_text("body")
     pyperclip.copy(page_text)
+    text = pyperclip.paste()
     browser.close()
 
-    text = pyperclip.paste()
     matches: list = email_match.email_matches(text)
     phone_nos: list = phone_number_match.phone_no_matches(text)
 
     for item in phone_nos:
         matches.append(item)
 
-
     if len(matches):
         print(matches)
+        with open("matches.txt", "w") as f:
+            for match in matches:
+                f.write(f"{match}\n")
     else:
         print("The program found no email or phone number matches")
