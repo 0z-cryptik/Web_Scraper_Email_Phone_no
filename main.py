@@ -1,18 +1,25 @@
 from playwright.sync_api import sync_playwright
 import pyperclip
-from regex_funcs import email_match
+from regex_funcs import email_match, phone_number_match
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=False)
+    browser = p.chromium.launch()
     page = browser.new_page()
     page.goto("https://cardtonic.com")
 
     page_text = page.inner_text("body")
     pyperclip.copy(page_text)
-
-    matches: list = email_match.email_matches(pyperclip.paste())
-
-    print(matches)
-
     browser.close()
 
+    text = pyperclip.paste()
+    matches: list = email_match.email_matches(text)
+    phone_nos: list = phone_number_match.phone_no_matches(text)
+
+    for item in phone_nos:
+        matches.append(item)
+
+
+    if len(matches):
+        print(matches)
+    else:
+        print("The program found no matches")
