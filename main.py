@@ -1,18 +1,31 @@
 from playwright.sync_api import sync_playwright
-import pyperclip
 from regex_funcs import email_match, phone_number_match
+import sys
+from urllib.parse import urlparse
 
-url = input("Enter website url: ")
+url = input("> Enter website url (in this format 'https://website.com'): ")
+if not url:
+    print("Error: URL cannot be empty")
+    sys.exit(1)
+
+valid_url = urlparse(url)
+if not valid_url.scheme or not valid_url.netloc:
+    print("Error: invalid URL")
+    sys.exit(1)
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
-    page.goto(url)
 
-    page_text = page.inner_text("body")
-    pyperclip.copy(page_text)
-    text = pyperclip.paste()
-    browser.close()
+    try:
+        page.goto(url)
+        text = page.inner_text("body")
+    except Exception as e:
+        print(f"Error: could not open the website.\nERROR DETAILS:{e}")
+        browser.close()
+        sys.exit(1)
+    finally:
+        browser.close()
 
     matches: list = email_match.email_matches(text)
     phone_nos: list = phone_number_match.phone_no_matches(text)
